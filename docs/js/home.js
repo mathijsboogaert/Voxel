@@ -341,7 +341,7 @@ function initPreview() {
     started = true;
     try {
       await loadLeaflet();
-      const { createWorldMap } = await import('./map-core.js?v=ffa0dcb5');
+      const { createWorldMap } = await import('./map-core.js?v=99b19686');
       const { map, tiles } = await createWorldMap(holder, {
         interactive: false,
         labels: false,

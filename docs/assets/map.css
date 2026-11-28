@@ -375,25 +375,11 @@ body.map-page {
   fill-opacity: 1;
 }
 
-/* Markers (docs/markers.json): an 8x8 pixel icon at 3x with the name beside it, like a border label. */
-.poi {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  white-space: nowrap;
-  pointer-events: none;
-}
+/* Markers (docs/markers.json): an 8x8 pixel icon at 3x, without a name, like the spawn pin. */
 .poi__icon {
   width: 24px;
   height: 24px;
-  flex: none;
-}
-.poi__label {
-  background: var(--paper);
-  color: var(--ink);
-  border: var(--stroke-2) solid var(--line);
-  font: 600 var(--text-xs) / 1.333 var(--font-sans);
-  padding: 2px var(--space-1-5);
+  overflow: visible;
 }
 .poi-px--line {
   fill: #12221c;

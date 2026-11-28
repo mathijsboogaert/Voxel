@@ -256,17 +256,12 @@ const pixelIcon = (rows) =>
       .filter(Boolean),
   );
 
-/** A marker's pin: its pixel icon with its name beside it. */
+/** A marker's pin: just its pixel icon, like the spawn pin. The name is only used by the search. */
 export const markerIcon = (m) =>
   L.divIcon({
     className: '',
-    html: el(
-      'span',
-      { class: 'poi' },
-      pixelIcon(MARKER_ICONS[m.icon] || MARKER_ICONS.stronghold),
-      el('span', { class: 'poi__label' }, m.label),
-    ),
-    iconSize: null,
+    html: pixelIcon(MARKER_ICONS[m.icon] || MARKER_ICONS.stronghold),
+    iconSize: [24, 24],
     iconAnchor: [12, 12],
   });
 
