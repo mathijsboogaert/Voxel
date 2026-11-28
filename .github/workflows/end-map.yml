@@ -1,0 +1,109 @@
+name: Update End map
+
+# Once a week (Monday night): the same as 'Update map', but for The End. Fetches the End's region files
+# that changed since the last render, draws them all at full detail into docs/tiles-end/ (the End is
+# small and mostly void), and commits the tiles that changed. The map page switches to it with its
+# World menu (map/?dim=end). Also runs on demand from the Actions tab.
+#
+# Uses the same SFTP secrets as the stats job; without them it does nothing.
+#
+# The render cache is kept between runs with actions/cache. The first run, or a run after the cache
+# expired (7 days unused, so most weekly runs), downloads and draws the whole End, which is quick.
+
+on:
+  schedule:
+    - cron: '47 3 * * 1' # Monday 05:47 Dutch summer time, 04:47 in winter
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Download and redraw every End region (ignore the cache)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SFTP_HOST: ${{ secrets.SFTP_HOST }}
+      SFTP_PORT: ${{ secrets.SFTP_PORT }}
+      SFTP_USER: ${{ secrets.SFTP_USER }}
+      SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+      SFTP_KEY: ${{ secrets.SFTP_KEY }}
+      # The server's host key, so the job refuses to talk to anything else. A secret with the same name wins.
+      SFTP_HOST_FINGERPRINT: ${{ secrets.SFTP_HOST_FINGERPRINT || 'SHA256:5beRzNs0fQlLpxHtBYcYEEzlBF4ZQABeEi+4d0xaHI0' }}
+      SFTP_WORLD_DIR: ${{ secrets.SFTP_WORLD_DIR }}
+      # Where the End's region files are on the server. A secret named SFTP_END_REGION_DIR wins.
+      SFTP_REGION_DIR: ${{ secrets.SFTP_END_REGION_DIR || 'world/dimensions/minecraft/the_end/region' }}
+      # Absolute, without '..': actions/cache refuses to save a path with '..' in it.
+      CACHE_DIR: /home/runner/.cache/voxel-end
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -n "$SFTP_HOST" ] && [ -n "$SFTP_USER" ] && { [ -n "$SFTP_PASSWORD" ] || [ -n "$SFTP_KEY" ]; }; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::SFTP secrets are not set, so there is nothing to update. See README, 'Live stats'."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'yes'
+
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ready == 'yes'
+        with:
+          python-version: '3.12'
+
+      # Each run saves the cache under a new key and starts from the newest one.
+      - name: Restore the render cache
+        if: steps.cfg.outputs.ready == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: voxel-end-${{ github.run_id }}
+          restore-keys: voxel-end-
+
+      - name: Download the regions that changed
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          pip install --quiet paramiko pillow
+          python3 tools/world/sync_world.py "$RUNNER_TEMP/world" --cache "$CACHE_DIR" ${{ inputs.all && '--all' || '' }}
+
+      - name: Draw the map
+        if: steps.cfg.outputs.ready == 'yes'
+        run: python3 tools/world/render_world.py "$RUNNER_TEMP/world" --listing "$RUNNER_TEMP/world/listing.json" --cache "$CACHE_DIR" --out docs/tiles-end --detail all
+
+      - name: Commit
+        id: commit
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          git config user.name "voxel-map"
+          git config user.email "voxel-map@users.noreply.github.com"
+          git add docs/tiles-end
+          if git diff --cached --quiet; then
+            echo "Nothing changed in the End."
+            echo "pushed=no" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Update End map ($(date -u +'%Y-%m-%d') UTC)"
+            git pull --rebase --autostash
+            git push
+            echo "pushed=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Pushes made with the built-in token don't always start a Pages build by themselves.
+      - name: Ask Pages to rebuild
+        if: steps.commit.outputs.pushed == 'yes'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

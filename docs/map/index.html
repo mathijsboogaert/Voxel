@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Map · Voxel</title>
-    <meta name="description" content="The Voxel world map: borders, shops and spawn." />
+    <meta name="description" content="The Voxel world map: borders, shops and spawn, plus The End." />
     <meta name="theme-color" content="#faf5ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16120f" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../assets/favicon.png?v=ad829b4b" />
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <link rel="stylesheet" href="../assets/brand.css?v=f4ed1d87" />
     <link rel="stylesheet" href="../assets/site.css?v=6b48be04" />
-    <link rel="stylesheet" href="../assets/map.css?v=d002568c" />
+    <link rel="stylesheet" href="../assets/map.css?v=48dc2b96" />
   </head>
   <body class="map-page">
     <a class="skip" href="#main">Skip to content</a>
@@ -104,6 +104,14 @@
       <h1 class="sr-only">Voxel world map</h1>
       <div id="map" role="application" aria-label="Interactive world map"></div>
 
+      <div class="mapui mapui--tl">
+        <label class="sr-only" for="world-select">World</label>
+        <select class="mapselect" id="world-select">
+          <option value="overworld">Overworld</option>
+          <option value="end">The End</option>
+        </select>
+      </div>
+
       <div class="mapui mapui--tr">
         <button class="mapbtn" id="btn-search" aria-label="Search the map" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -156,6 +164,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script type="module" src="../js/nav.js?v=0aa91664"></script>
-    <script type="module" src="../js/map-page.js?v=c4dfedd1"></script>
+    <script type="module" src="../js/map-page.js?v=73848f2e"></script>
   </body>
 </html>

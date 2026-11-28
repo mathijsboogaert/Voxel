@@ -1503,13 +1503,20 @@
       },
       {
         "item": "cooked_chicken",
-        "amount": 32,
+        "amount": 64,
         "price": 1,
         "priceItem": "diamond",
         "group": "Meats"
       },
       {
         "item": "cooked_porkchop",
+        "amount": 32,
+        "price": 1,
+        "priceItem": "diamond",
+        "group": "Meats"
+      },
+      {
+        "item": "cooked_mutton",
         "amount": 32,
         "price": 1,
         "priceItem": "diamond",

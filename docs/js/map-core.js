@@ -28,8 +28,8 @@ export const DETAIL_ZOOM = 13;
  * requested; where a detailed tile is missing, the nearest coarser tile is cropped and scaled up,
  * so the whole explored area shows at every zoom.
  */
-async function exploredLayer() {
-  const manifest = await getJSON('tiles/manifest.json', null);
+async function exploredLayer(folder) {
+  const manifest = await getJSON(`${folder}/manifest.json`, null);
   if (!manifest) return null;
 
   const have = {};
@@ -46,7 +46,7 @@ async function exploredLayer() {
           const img = new Image();
           img.onload = () => resolve(img);
           img.onerror = () => resolve(null);
-          img.src = url(`tiles/${key}.${manifest.format}`);
+          img.src = url(`${folder}/${key}.${manifest.format}`);
         }),
       );
     }
@@ -109,6 +109,19 @@ async function exploredLayer() {
   return layer;
 }
 
+/* ---- Dimensions ------------------------------------------------------------------- */
+
+/**
+ * The worlds the map can show. Each has its own tile folder (render_world.py --out) and starting point.
+ * Borders, shops and markers belong to the Overworld only. The End is redrawn once a week
+ * (.github/workflows/end-map.yml); the Overworld every night.
+ */
+export const DIMENSIONS = {
+  overworld: { label: 'Overworld', tiles: 'tiles', home: SPAWN, places: true },
+  end: { label: 'The End', tiles: 'tiles-end', home: { x: 0, z: 0 }, places: false },
+};
+export const dimensionOf = (name) => (DIMENSIONS[name] ? name : 'overworld');
+
 /* ---- The base map ------------------------------------------------------------------ */
 
 const spawnIcon = () =>
@@ -129,12 +142,15 @@ const spawnIcon = () =>
  * The Leaflet map with the explored world, its bounds and the spawn pin. Border labels hide
  * when zoomed in close (the element gets the class labels-off).
  *   interactive   pan/zoom/tap on (default) or a still picture
- *   center, zoom  starting view; center is a world {x, z}
+ *   center, zoom  starting view; center is a world {x, z} (default: the dimension's home)
+ *   dimension     a key of DIMENSIONS (default overworld)
  */
 export async function createBaseMap(
   element,
-  { interactive = true, center = SPAWN, zoom = DEFAULT_ZOOM } = {},
+  { interactive = true, center, zoom = DEFAULT_ZOOM, dimension = 'overworld' } = {},
 ) {
+  const dim = DIMENSIONS[dimensionOf(dimension)];
+  center ||= dim.home;
   const map = L.map(element, {
     crs: L.CRS.Simple,
     minZoom: 0,
@@ -153,7 +169,7 @@ export async function createBaseMap(
   });
   map.setView(worldToLatLng(center.x, center.z), zoom);
 
-  const tiles = await exploredLayer();
+  const tiles = await exploredLayer(dim.tiles);
   if (tiles) {
     const b = tiles.manifest.bounds;
     const pad = 512;
@@ -164,9 +180,12 @@ export async function createBaseMap(
     map.setMinZoom(tiles.manifest.minZoom - 1);
   }
 
-  L.marker(worldToLatLng(SPAWN.x, SPAWN.z), { icon: spawnIcon(), interactive: false, keyboard: false }).addTo(
-    map,
-  );
+  if (dim.places)
+    L.marker(worldToLatLng(SPAWN.x, SPAWN.z), {
+      icon: spawnIcon(),
+      interactive: false,
+      keyboard: false,
+    }).addTo(map);
 
   const syncLabels = () =>
     element.classList.toggle('labels-off', blocksPerPixel(map.getZoom()) < LABEL_MAX_BPP);
@@ -177,10 +196,8 @@ export async function createBaseMap(
 }
 
 /** The spawn and zoom buttons every full-screen map has (#btn-spawn, #btn-in, #btn-out). */
-export function wireMapButtons(map) {
-  byId('btn-spawn').addEventListener('click', () =>
-    map.setView(worldToLatLng(SPAWN.x, SPAWN.z), DEFAULT_ZOOM),
-  );
+export function wireMapButtons(map, home = SPAWN) {
+  byId('btn-spawn').addEventListener('click', () => map.setView(worldToLatLng(home.x, home.z), DEFAULT_ZOOM));
   byId('btn-in').addEventListener('click', () => map.zoomIn(1));
   byId('btn-out').addEventListener('click', () => map.zoomOut(1));
 }
@@ -201,6 +218,57 @@ export function showWhenClose(map, getLayers) {
   sync();
   return sync;
 }
+
+/* ---- Markers: single points of interest (docs/markers.json) --------------------------- */
+
+// 8x8 pixel icons, one letter per pixel; the letters are classes in map.css (poi-px--a and so on).
+const MARKER_ICONS = {
+  stronghold: [
+    '..####..',
+    '.#aaaa#.',
+    '#aabbaa#',
+    '#abccba#',
+    '#abccba#',
+    '#aabbaa#',
+    '.#aaaa#.',
+    '..####..',
+  ],
+};
+
+const pixelIcon = (rows) =>
+  svgEl(
+    'svg',
+    { class: 'poi__icon', viewBox: '0 0 8 8', 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' },
+    ...rows
+      .flatMap((row, y) =>
+        [...row].map((c, x) =>
+          c === '.'
+            ? null
+            : svgEl('rect', {
+                x,
+                y,
+                width: 1,
+                height: 1,
+                class: c === '#' ? 'poi-px--line' : `poi-px--${c}`,
+              }),
+        ),
+      )
+      .filter(Boolean),
+  );
+
+/** A marker's pin: its pixel icon with its name beside it. */
+export const markerIcon = (m) =>
+  L.divIcon({
+    className: '',
+    html: el(
+      'span',
+      { class: 'poi' },
+      pixelIcon(MARKER_ICONS[m.icon] || MARKER_ICONS.stronghold),
+      el('span', { class: 'poi__label' }, m.label),
+    ),
+    iconSize: null,
+    iconAnchor: [12, 12],
+  });
 
 /* ---- The world map: base map plus borders and shops ----------------------------------- */
 
@@ -230,7 +298,23 @@ const shopPopup = (s) =>
 export async function createWorldMap(element, opts = {}) {
   const { interactive = true, labels = true, shopSize = 28 } = opts;
   const { map, tiles } = await createBaseMap(element, opts);
-  const [borderData, shopData] = await Promise.all([getJSON('borders.json', []), getJSON('shops.json', [])]);
+  // Borders, shops and markers are Overworld places; another dimension shows only its own tiles.
+  if (!DIMENSIONS[dimensionOf(opts.dimension)].places)
+    return { map, tiles, borders: [], shops: [], markers: [] };
+  const [borderData, shopData, markerData] = await Promise.all([
+    getJSON('borders.json', []),
+    getJSON('shops.json', []),
+    getJSON('markers.json', []),
+  ]);
+
+  const markers = markerData.map((m) => ({
+    ...m,
+    layer: L.marker(worldToLatLng(m.x, m.z), {
+      icon: markerIcon(m),
+      interactive: false,
+      keyboard: false,
+    }).addTo(map),
+  }));
 
   const borders = borderData.map((b) => {
     const color = b.color || DEFAULT_BORDER_COLOR;
@@ -287,5 +371,5 @@ export async function createWorldMap(element, opts = {}) {
   });
   showWhenClose(map, () => shops.map((s) => s.marker));
 
-  return { map, tiles, borders, shops };
+  return { map, tiles, borders, shops, markers };
 }

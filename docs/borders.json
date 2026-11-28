@@ -157,7 +157,7 @@
         "z": -579
       }
     ],
-    "label": "Angela",
+    "label": "The Lantern",
     "color": "#748ffc",
     "hideLabel": false,
     "owners": [
@@ -830,12 +830,12 @@
         "z": 1676
       }
     ],
-    "label": "Nout & Daniel",
+    "label": "Arena 2.0",
     "color": "#4dabf7",
     "hideLabel": false,
     "owners": [
-      "Noot_Noot__",
-      "Pantless_Hobo"
+      "EchoinSilence",
+      "Detective_Mikey"
     ]
   },
   {
@@ -1880,7 +1880,7 @@
         "z": -411
       }
     ],
-    "label": "Thijmen’s base",
+    "label": "Thijmen’s farm",
     "color": "#ffa94d",
     "hideLabel": false,
     "owners": [
@@ -1912,6 +1912,149 @@
     "owners": [
       "FriendOfTyse",
       "chimmochi_"
+    ]
+  },
+  {
+    "points": [
+      {
+        "x": -476,
+        "z": -496
+      },
+      {
+        "x": -393,
+        "z": -496
+      },
+      {
+        "x": -393,
+        "z": -458
+      },
+      {
+        "x": -372,
+        "z": -458
+      },
+      {
+        "x": -372,
+        "z": -363
+      },
+      {
+        "x": -406,
+        "z": -363
+      },
+      {
+        "x": -406,
+        "z": -343
+      },
+      {
+        "x": -430,
+        "z": -343
+      },
+      {
+        "x": -430,
+        "z": -318
+      },
+      {
+        "x": -499,
+        "z": -318
+      },
+      {
+        "x": -499,
+        "z": -464
+      },
+      {
+        "x": -476,
+        "z": -464
+      }
+    ],
+    "label": "Piotr’s base",
+    "color": "#e599f7",
+    "hideLabel": false,
+    "owners": [
+      "xXkorniszon2137"
+    ]
+  },
+  {
+    "points": [
+      {
+        "x": -3100,
+        "z": 1720
+      },
+      {
+        "x": -2780,
+        "z": 1720
+      },
+      {
+        "x": -2780,
+        "z": 1840
+      },
+      {
+        "x": -2640,
+        "z": 1840
+      },
+      {
+        "x": -2640,
+        "z": 1950
+      },
+      {
+        "x": -2600,
+        "z": 1950
+      },
+      {
+        "x": -2600,
+        "z": 2140
+      },
+      {
+        "x": -2640,
+        "z": 2140
+      },
+      {
+        "x": -2640,
+        "z": 2200
+      },
+      {
+        "x": -2900,
+        "z": 2200
+      },
+      {
+        "x": -2900,
+        "z": 2120
+      },
+      {
+        "x": -3100,
+        "z": 2120
+      }
+    ],
+    "label": "Winterville",
+    "color": "#748ffc",
+    "hideLabel": false,
+    "owners": [
+      "Detective_Mikey",
+      "EmrysPendragon"
+    ]
+  },
+  {
+    "points": [
+      {
+        "x": 1390,
+        "z": -510
+      },
+      {
+        "x": 1450,
+        "z": -510
+      },
+      {
+        "x": 1450,
+        "z": -450
+      },
+      {
+        "x": 1390,
+        "z": -450
+      }
+    ],
+    "label": "Snow Ghast",
+    "color": "#ffffff",
+    "hideLabel": false,
+    "owners": [
+      "EmrysPendragon"
     ]
   }
 ]
