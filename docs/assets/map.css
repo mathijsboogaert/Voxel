@@ -8,6 +8,14 @@
 .map--end.leaflet-container {
   background: #0e0b14;
 }
+/* On that near-black void the dark outlines vanish, so the map controls get a purpur outline there. */
+.world--end .mapbtn,
+.world--end .mapselect,
+.world--end .mapinfo,
+.world--end .msearch__bar,
+.world--end .msearch__results {
+  border-color: #b083d8;
+}
 .biome-tile {
   image-rendering: pixelated;
 }

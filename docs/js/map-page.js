@@ -23,6 +23,7 @@ const center =
     ? { x: Number(params.get('x')), z: Number(params.get('z')) }
     : DIMENSIONS[dimension].home;
 byId('map').classList.add(`map--${dimension}`);
+document.body.classList.add(`world--${dimension}`);
 const { map, tiles, borders, shops, markers } = await createWorldMap(byId('map'), {
   center,
   zoom: Number(params.get('zoom')) || DEFAULT_ZOOM,
