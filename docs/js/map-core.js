@@ -125,7 +125,8 @@ export const DIMENSIONS = {
     home: { x: 0, z: 0 },
     places: false,
     pins: [
-      { file: 'data/end-gateways.json', icon: 'gateway', size: 24, title: 'End gateway' },
+      // Gateways: a 3x3-block square on the gateway itself, not as an icon; none for the ring on the home island.
+      { file: 'data/end-gateways.json', square: 3, skipWithin: 200, title: 'End gateway' },
       { file: 'data/end-ships.json', icon: 'elytra', size: 28, title: 'Elytra taken' },
     ],
   },
@@ -244,8 +245,6 @@ const MARKER_ICONS = {
     '..####..',
   ],
   // Looted: the elytra from the game, struck through. Colours in map.css under .pin-icon--elytra.
-  // An End gateway: bedrock ring, black core, the purple beam. Colours under .pin-icon--gateway.
-  gateway: ['.bbbbbb.', 'bkkkkkkb', 'bkppppkb', 'bkpwwpkb', 'bkpwwpkb', 'bkppppkb', 'bkkkkkkb', '.bbbbbb.'],
   elytra: [
     '.............r',
     '...aaabbaaa.rr',
@@ -332,11 +331,19 @@ export async function createWorldMap(element, opts = {}) {
   if (!dim.places) {
     const sets = await Promise.all((dim.pins || []).map((kind) => getJSON(kind.file, [])));
     (dim.pins || []).forEach((kind, i) => {
-      for (const p of sets[i])
+      for (const p of sets[i]) {
+        if (kind.skipWithin && Math.hypot(p.x, p.z) < kind.skipWithin) continue;
+        if (kind.square) {
+          const r = (kind.square - 1) / 2;
+          L.rectangle([worldToLatLng(p.x - r, p.z - r), worldToLatLng(p.x + r + 1, p.z + r + 1)], {
+            className: 'gateway-square',
+            interactive: false,
+          }).addTo(map);
+          continue;
+        }
         L.marker(worldToLatLng(p.x, p.z), {
           icon: L.divIcon({
-            // The 20 gateways around the main island crowd together unless zoomed right in.
-            className: `pin-icon pin-icon--${kind.icon}${Math.hypot(p.x, p.z) < 200 ? ' pin-icon--ring' : ''}`,
+            className: `pin-icon pin-icon--${kind.icon}`,
             html: pixelIcon(MARKER_ICONS[kind.icon]),
             iconSize: [kind.size, kind.size],
             iconAnchor: [kind.size / 2, kind.size / 2],
@@ -345,10 +352,8 @@ export async function createWorldMap(element, opts = {}) {
           alt: kind.title,
           keyboard: false,
         }).addTo(map);
+      }
     });
-    const ringRoom = () => map.getContainer().classList.toggle('map--ring-hidden', map.getZoom() < 12);
-    map.on('zoomend', ringRoom);
-    ringRoom();
     return { map, tiles, borders: [], shops: [], markers: [] };
   }
   const [borderData, shopData, markerData] = await Promise.all([

@@ -385,24 +385,12 @@ body.map-page {
   width: 100%;
   height: 100%;
 }
-/* The gateway pins: a bedrock ring with a purple core, glowing so they stand out on the void and on end stone. */
-.pin-icon--gateway {
-  filter: drop-shadow(0 0 2px rgb(190 120 255 / 0.9));
-}
-.pin-icon--gateway .poi-px--b {
-  fill: #6b6b6b;
-}
-.pin-icon--gateway .poi-px--k {
-  fill: #050308;
-}
-.pin-icon--gateway .poi-px--p {
+/* End gateways: a 3x3-block square on the gateway, gateway purple with a light edge so it shows on the void. */
+.gateway-square {
   fill: #9b4dff;
-}
-.pin-icon--gateway .poi-px--w {
-  fill: #eedcff;
-}
-.map--ring-hidden .pin-icon--ring {
-  display: none;
+  fill-opacity: 0.9;
+  stroke: #eedcff;
+  stroke-width: 2;
 }
 /* The looted-ship pins: the game's elytra struck through in red, with a soft glow to lift it off the void. */
 .pin-icon--elytra {
