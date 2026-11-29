@@ -24,6 +24,7 @@ the region folder exactly.
 import argparse
 import json
 import os
+import posixpath
 import re
 import stat
 import sys
@@ -82,6 +83,11 @@ def main():
     ap.add_argument('folder')
     ap.add_argument('--cache', default=os.path.expanduser('~/.cache/voxel-world'))
     ap.add_argument('--all', action='store_true', help='download every region, whatever the cache says')
+    ap.add_argument(
+        '--entities',
+        action='store_true',
+        help="also download every file of the 'entities' folder next to the region folder (item frames and such)",
+    )
     a = ap.parse_args()
 
     region_dir = os.path.join(a.folder, 'region')
@@ -125,6 +131,20 @@ def main():
             os.utime(local, (remote[key][1], remote[key][1]))
             if i % 25 == 0 or i == len(todo):
                 print(f'  [{i}/{len(todo)}] {time.time() - t0:.0f}s', flush=True)
+
+        if a.entities:
+            # Small files, and an entity can change without its region file changing, so always all of them.
+            ent_remote = posixpath.join(posixpath.dirname(remote_dir), 'entities')
+            ent_dir = os.path.join(a.folder, 'entities')
+            os.makedirs(ent_dir, exist_ok=True)
+            names = [
+                e.filename
+                for e in sftp.listdir_attr(ent_remote)
+                if REGION_NAME.match(e.filename) and stat.S_ISREG(e.st_mode) and e.st_size
+            ]
+            for name in names:
+                sftp.get(f'{ent_remote}/{name}', os.path.join(ent_dir, name))
+            print(f'{len(names)} entity files from {ent_remote}/.')
     finally:
         sftp.close()
         transport.close()

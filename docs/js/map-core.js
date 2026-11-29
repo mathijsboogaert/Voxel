@@ -118,7 +118,14 @@ async function exploredLayer(folder) {
  */
 export const DIMENSIONS = {
   overworld: { label: 'Overworld', tiles: 'tiles', home: SPAWN, places: true },
-  end: { label: 'The End', tiles: 'tiles-end', home: { x: 0, z: 0 }, places: false },
+  // Its pins: the ships whose elytra is gone (tools/world/end_ships.py).
+  end: {
+    label: 'The End',
+    tiles: 'tiles-end',
+    home: { x: 0, z: 0 },
+    places: false,
+    pins: { file: 'data/end-ships.json', icon: 'elytra', size: 16, title: 'Elytra taken' },
+  },
 };
 export const dimensionOf = (name) => (DIMENSIONS[name] ? name : 'overworld');
 
@@ -233,6 +240,7 @@ const MARKER_ICONS = {
     '.#aaaa#.',
     '..####..',
   ],
+  elytra: ['###..###', '#dd##dd#', '#de##ed#', '#de##ed#', '#de##ed#', '#ee##ee#', '.#e##e#.', '..#..#..'],
 };
 
 const pixelIcon = (rows) =>
@@ -293,9 +301,24 @@ const shopPopup = (s) =>
 export async function createWorldMap(element, opts = {}) {
   const { interactive = true, labels = true, shopSize = 28 } = opts;
   const { map, tiles } = await createBaseMap(element, opts);
-  // Borders, shops and markers are Overworld places; another dimension shows only its own tiles.
-  if (!DIMENSIONS[dimensionOf(opts.dimension)].places)
+  // Borders, shops and markers are Overworld places; another dimension shows its own tiles and pins.
+  const dim = DIMENSIONS[dimensionOf(opts.dimension)];
+  if (!dim.places) {
+    const pins = dim.pins ? await getJSON(dim.pins.file, []) : [];
+    for (const p of pins)
+      L.marker(worldToLatLng(p.x, p.z), {
+        icon: L.divIcon({
+          className: `pin-icon pin-icon--${dim.pins.icon}`,
+          html: pixelIcon(MARKER_ICONS[dim.pins.icon]),
+          iconSize: [dim.pins.size, dim.pins.size],
+          iconAnchor: [dim.pins.size / 2, dim.pins.size / 2],
+        }),
+        title: dim.pins.title,
+        alt: dim.pins.title,
+        keyboard: false,
+      }).addTo(map);
     return { map, tiles, borders: [], shops: [], markers: [] };
+  }
   const [borderData, shopData, markerData] = await Promise.all([
     getJSON('borders.json', []),
     getJSON('shops.json', []),

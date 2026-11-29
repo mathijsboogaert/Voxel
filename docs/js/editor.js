@@ -8,7 +8,7 @@ import {
   worldToLatLng,
   latLngToWorld,
   DETAIL_ZOOM,
-} from './map-core.js?v=99b19686';
+} from './map-core.js?v=69a13e1d';
 import {
   el,
   byId,
