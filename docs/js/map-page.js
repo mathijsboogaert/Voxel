@@ -10,7 +10,7 @@ import {
   latLngToWorld,
   DETAIL_ZOOM,
   DEFAULT_ZOOM,
-} from './map-core.js?v=8952ad5f';
+} from './map-core.js?v=1594fffb';
 import { el, byId, faceEl, playerHref, findOnMapHref, colorDot, getJSON } from './ui.js?v=4d932c1e';
 import { loadItems, findShops, matchItems, shopIconEl } from './shops-core.js?v=6be4719b';
 import { mapSearch } from './map-search.js?v=d6d0b003';

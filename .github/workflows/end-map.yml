@@ -83,10 +83,10 @@ jobs:
         if: steps.cfg.outputs.ready == 'yes'
         run: python3 tools/world/render_world.py "$RUNNER_TEMP/world" --listing "$RUNNER_TEMP/world/listing.json" --cache "$CACHE_DIR" --out docs/tiles-end --detail all
 
-      # Marks the End ships whose elytra is gone (docs/data/end-ships.json), shown as small icons on the End map.
-      - name: Find the looted ships
+      # The End ships whose elytra is gone and the End gateways (docs/data/end-*.json), as icons on the End map.
+      - name: Find the looted ships and gateways
         if: steps.cfg.outputs.ready == 'yes'
-        run: python3 tools/world/end_ships.py "$RUNNER_TEMP/world" --cache "$CACHE_DIR" --out docs/data/end-ships.json
+        run: python3 tools/world/end_ships.py "$RUNNER_TEMP/world" --cache "$CACHE_DIR" --out docs/data/end-ships.json --gateways docs/data/end-gateways.json
 
       - name: Commit
         id: commit
@@ -94,7 +94,7 @@ jobs:
         run: |
           git config user.name "voxel-map"
           git config user.email "voxel-map@users.noreply.github.com"
-          git add docs/tiles-end docs/data/end-ships.json
+          git add docs/tiles-end docs/data/end-ships.json docs/data/end-gateways.json
           if git diff --cached --quiet; then
             echo "Nothing changed in the End."
             echo "pushed=no" >> "$GITHUB_OUTPUT"

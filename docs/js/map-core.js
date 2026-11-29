@@ -118,13 +118,16 @@ async function exploredLayer(folder) {
  */
 export const DIMENSIONS = {
   overworld: { label: 'Overworld', tiles: 'tiles', home: SPAWN, places: true },
-  // Its pins: the ships whose elytra is gone (tools/world/end_ships.py).
+  // Its pins: the gateways, and the ships whose elytra is gone (both from tools/world/end_ships.py).
   end: {
     label: 'The End',
     tiles: 'tiles-end',
     home: { x: 0, z: 0 },
     places: false,
-    pins: { file: 'data/end-ships.json', icon: 'elytra', size: 28, title: 'Elytra taken' },
+    pins: [
+      { file: 'data/end-gateways.json', icon: 'gateway', size: 24, title: 'End gateway' },
+      { file: 'data/end-ships.json', icon: 'elytra', size: 28, title: 'Elytra taken' },
+    ],
   },
 };
 export const dimensionOf = (name) => (DIMENSIONS[name] ? name : 'overworld');
@@ -241,6 +244,8 @@ const MARKER_ICONS = {
     '..####..',
   ],
   // Looted: the elytra from the game, struck through. Colours in map.css under .pin-icon--elytra.
+  // An End gateway: bedrock ring, black core, the purple beam. Colours under .pin-icon--gateway.
+  gateway: ['.bbbbbb.', 'bkkkkkkb', 'bkppppkb', 'bkpwwpkb', 'bkpwwpkb', 'bkppppkb', 'bkkkkkkb', '.bbbbbb.'],
   elytra: [
     '.............r',
     '...aaabbaaa.rr',
@@ -325,19 +330,25 @@ export async function createWorldMap(element, opts = {}) {
   // Borders, shops and markers are Overworld places; another dimension shows its own tiles and pins.
   const dim = DIMENSIONS[dimensionOf(opts.dimension)];
   if (!dim.places) {
-    const pins = dim.pins ? await getJSON(dim.pins.file, []) : [];
-    for (const p of pins)
-      L.marker(worldToLatLng(p.x, p.z), {
-        icon: L.divIcon({
-          className: `pin-icon pin-icon--${dim.pins.icon}`,
-          html: pixelIcon(MARKER_ICONS[dim.pins.icon]),
-          iconSize: [dim.pins.size, dim.pins.size],
-          iconAnchor: [dim.pins.size / 2, dim.pins.size / 2],
-        }),
-        title: dim.pins.title,
-        alt: dim.pins.title,
-        keyboard: false,
-      }).addTo(map);
+    const sets = await Promise.all((dim.pins || []).map((kind) => getJSON(kind.file, [])));
+    (dim.pins || []).forEach((kind, i) => {
+      for (const p of sets[i])
+        L.marker(worldToLatLng(p.x, p.z), {
+          icon: L.divIcon({
+            // The 20 gateways around the main island crowd together unless zoomed right in.
+            className: `pin-icon pin-icon--${kind.icon}${Math.hypot(p.x, p.z) < 200 ? ' pin-icon--ring' : ''}`,
+            html: pixelIcon(MARKER_ICONS[kind.icon]),
+            iconSize: [kind.size, kind.size],
+            iconAnchor: [kind.size / 2, kind.size / 2],
+          }),
+          title: kind.title,
+          alt: kind.title,
+          keyboard: false,
+        }).addTo(map);
+    });
+    const ringRoom = () => map.getContainer().classList.toggle('map--ring-hidden', map.getZoom() < 12);
+    map.on('zoomend', ringRoom);
+    ringRoom();
     return { map, tiles, borders: [], shops: [], markers: [] };
   }
   const [borderData, shopData, markerData] = await Promise.all([

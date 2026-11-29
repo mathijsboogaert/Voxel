@@ -1,4 +1,4 @@
-"""Finds the End ships whose elytra has been taken, for the End map.
+"""Finds the End ships whose elytra has been taken, and the End gateways, for the End map.
 
 Reads a folder made by sync_world.py --entities: region/ (the End's region files that changed) and
 entities/ (all of the End's entity files). End ships come from the end_city structure starts in the
@@ -10,9 +10,10 @@ fully generated and no item frame is left (someone broke it). Ships that were ne
 The full ship list (with ships that still have their elytra) is kept in the render cache, so a run that
 only downloaded the changed regions still knows every ship. Only the looted ones go on the website:
 
-    docs/data/end-ships.json   [{"x": .., "z": ..}, ...]   one per looted ship, at its item frame
+    docs/data/end-ships.json      [{"x": .., "z": ..}, ...]   one per looted ship, at its item frame
+    docs/data/end-gateways.json   [{"x": .., "z": ..}, ...]   one per gateway (end_gateway block entity)
 
-Usage: python3 tools/world/end_ships.py WORLD_FOLDER --cache CACHE_DIR [--out docs/data/end-ships.json]
+Usage: python3 tools/world/end_ships.py WORLD_FOLDER --cache CACHE_DIR [--out ...] [--gateways ...]
 """
 
 import argparse
@@ -86,12 +87,15 @@ def item_id(item):
 
 
 def scan_regions(folder):
-    """Ship bounding boxes from the downloaded region files, and which chunks are fully generated."""
-    ships, full = {}, set()
+    """Ship bounding boxes, gateways and fully generated chunks from the downloaded region files."""
+    ships, full, gateways = {}, set(), {}
     for path in region_files(os.path.join(folder, 'region')):
         for cx, cz, ch in chunks(path):
             if ch.get('Status') in FULL:
                 full.add((cx, cz))
+            for be in ch.get('block_entities') or []:
+                if be.get('id') == 'minecraft:end_gateway':
+                    gateways[f"{be['x']},{be['y']},{be['z']}"] = [int(be['x']), int(be['z'])]
             starts = (ch.get('structures') or {}).get('starts') or {}
             city = starts.get('minecraft:end_city')
             if not isinstance(city, dict):
@@ -106,7 +110,7 @@ def scan_regions(folder):
                     bb = ints(piece.get('BB') or b'')
                     if len(bb) == 6:
                         ships[','.join(map(str, bb))] = {'bb': bb}
-    return ships, full
+    return ships, full, gateways
 
 
 def frames(folder):
@@ -135,6 +139,7 @@ def main():
     ap.add_argument('folder')
     ap.add_argument('--cache', required=True)
     ap.add_argument('--out', default='docs/data/end-ships.json')
+    ap.add_argument('--gateways', default='docs/data/end-gateways.json')
     a = ap.parse_args()
 
     state_file = os.path.join(a.cache, 'end-ships.json')
@@ -144,7 +149,10 @@ def main():
     except (OSError, ValueError):
         state = {}
 
-    found, full = scan_regions(a.folder)
+    found, full, gateways = scan_regions(a.folder)
+    # Gateways are kept like ships: once there, always there. Older state files hold only ships.
+    gw_state = state.pop('_gateways', {})
+    gw_state.update(gateways)
     # Ships stay in the list once found: they never disappear from the world.
     for key, ship in found.items():
         state.setdefault(key, {}).update(bb=ship['bb'])
@@ -170,7 +178,11 @@ def main():
 
     os.makedirs(a.cache, exist_ok=True)
     with open(state_file, 'w') as f:
-        json.dump(state, f)
+        json.dump({**state, '_gateways': gw_state}, f)
+    gw_out = sorted({tuple(v) for v in gw_state.values()})
+    with open(a.gateways, 'w') as f:
+        json.dump([{'x': x, 'z': z} for x, z in gw_out], f, indent=2)
+        f.write('\n')
 
     looted = []
     for ship in state.values():
@@ -189,7 +201,7 @@ def main():
         f.write('\n')
     print(
         f'{len(state)} End ships: {counts["taken"]} looted, {counts["elytra"]} with elytra, '
-        f'{counts["unknown"]} not visited. {len(fr)} item frames read.'
+        f'{counts["unknown"]} not visited. {len(fr)} item frames read. {len(gw_out)} gateways.'
     )
 
 
