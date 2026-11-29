@@ -385,8 +385,32 @@ body.map-page {
   width: 100%;
   height: 100%;
 }
-/* The elytra pins sit on the black void, so their outline is light. */
-.pin-icon--elytra .poi-px--line {
+/* The looted-ship pins: the game's elytra struck through in red, with a soft glow to lift it off the void. */
+.pin-icon--elytra {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.55));
+}
+.pin-icon--elytra .poi-px--a {
+  fill: #4b4b4b;
+}
+.pin-icon--elytra .poi-px--b {
+  fill: #353535;
+}
+.pin-icon--elytra .poi-px--c {
+  fill: #8f8fb3;
+}
+.pin-icon--elytra .poi-px--d {
+  fill: #7f7f98;
+}
+.pin-icon--elytra .poi-px--e {
+  fill: #706e8d;
+}
+.pin-icon--elytra .poi-px--g {
+  fill: #59577c;
+}
+.pin-icon--elytra .poi-px--r {
+  fill: #e03131;
+}
+.poi-px--line {
   fill: #f1ecf8;
 }
 .poi-px--d {

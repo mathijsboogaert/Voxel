@@ -124,7 +124,7 @@ export const DIMENSIONS = {
     tiles: 'tiles-end',
     home: { x: 0, z: 0 },
     places: false,
-    pins: { file: 'data/end-ships.json', icon: 'elytra', size: 16, title: 'Elytra taken' },
+    pins: { file: 'data/end-ships.json', icon: 'elytra', size: 28, title: 'Elytra taken' },
   },
 };
 export const dimensionOf = (name) => (DIMENSIONS[name] ? name : 'overworld');
@@ -228,7 +228,7 @@ export function showWhenClose(map, getLayers) {
 
 /* ---- Markers: single points of interest (docs/markers.json) --------------------------- */
 
-// 8x8 pixel icons, one letter per pixel; the letters are classes in map.css (poi-px--a and so on).
+// Pixel icons, one letter per pixel ('.' is see-through); the letters are classes in map.css (poi-px--a and so on).
 const MARKER_ICONS = {
   stronghold: [
     '..####..',
@@ -240,13 +240,34 @@ const MARKER_ICONS = {
     '.#aaaa#.',
     '..####..',
   ],
-  elytra: ['###..###', '#dd##dd#', '#de##ed#', '#de##ed#', '#de##ed#', '#ee##ee#', '.#e##e#.', '..#..#..'],
+  // Looted: the elytra from the game, struck through. Colours in map.css under .pin-icon--elytra.
+  elytra: [
+    '.............r',
+    '...aaabbaaa.rr',
+    '.aaccaaaaccrr.',
+    'acccda..adrrca',
+    'bcddda..arrdcb',
+    'bcddda..rrddcb',
+    'bcddda.rrdddcb',
+    'bdeddarraddedb',
+    'bgeedrr.adeegb',
+    '.bgerr..beegb.',
+    '.bgrrb..bgggb.',
+    '..rrb....bgb..',
+    '.rrb......bb..',
+    'rr............',
+  ],
 };
 
 const pixelIcon = (rows) =>
   svgEl(
     'svg',
-    { class: 'poi__icon', viewBox: '0 0 8 8', 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' },
+    {
+      class: 'poi__icon',
+      viewBox: `0 0 ${rows[0].length} ${rows.length}`,
+      'aria-hidden': 'true',
+      'shape-rendering': 'crispEdges',
+    },
     ...rows
       .flatMap((row, y) =>
         [...row].map((c, x) =>
