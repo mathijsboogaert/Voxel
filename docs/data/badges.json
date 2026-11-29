@@ -82,6 +82,15 @@
       }
     },
     {
+      "name": "Detective_Mikey",
+      "badges": {
+        "highway_builder": 1,
+        "shopkeeper": 1,
+        "cleanup_crew": 4,
+        "bridge_builder": 1
+      }
+    },
+    {
       "name": "EmrysPendragon",
       "badges": {
         "shopkeeper": 4,
@@ -97,14 +106,6 @@
         "bridge_builder": 1,
         "road_runner": 1,
         "cleanup_crew": 1
-      }
-    },
-    {
-      "name": "Detective_Mikey",
-      "badges": {
-        "highway_builder": 1,
-        "shopkeeper": 1,
-        "cleanup_crew": 4
       }
     },
     {
