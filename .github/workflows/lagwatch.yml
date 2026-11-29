@@ -1,0 +1,57 @@
+name: Build LagWatch
+
+# Builds the LagWatch server plugin when its source changes and commits the jar to
+# plugin/LagWatch/dist/, so it can be downloaded straight from the repo. A failed build commits
+# its log to plugin/LagWatch/dist/build-log.txt instead.
+
+on:
+  push:
+    paths:
+      - 'plugin/LagWatch/**'
+      - '!plugin/LagWatch/dist/**'
+      - '.github/workflows/lagwatch.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lagwatch
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Build
+        id: build
+        working-directory: plugin/LagWatch
+        run: |
+          set +e
+          gradle build --no-daemon > build-log.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat build-log.txt
+      - name: Commit result
+        run: |
+          mkdir -p plugin/LagWatch/dist
+          if [ "${{ steps.build.outputs.code }}" = "0" ]; then
+            rm -f plugin/LagWatch/dist/*.jar plugin/LagWatch/dist/build-log.txt
+            cp plugin/LagWatch/build/libs/*.jar plugin/LagWatch/dist/
+          else
+            cp plugin/LagWatch/build-log.txt plugin/LagWatch/dist/build-log.txt
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A plugin/LagWatch/dist
+          git commit -m "LagWatch: build result" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+          if [ "${{ steps.build.outputs.code }}" != "0" ]; then exit 1; fi

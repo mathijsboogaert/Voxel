@@ -1,0 +1,18 @@
+name: LagWatch
+version: '${version}'
+main: nl.voxel.lagwatch.LagWatch
+api-version: '26.3'
+description: Watches tick time, lowers the view distance under load and explains lag to players.
+author: Mathi_Craft
+commands:
+  lag:
+    description: Check whether lag comes from the server or from your side
+    usage: /lag
+  lagwatch:
+    description: LagWatch admin commands
+    usage: /lagwatch reload
+    permission: lagwatch.admin
+permissions:
+  lagwatch.admin:
+    description: Reload LagWatch
+    default: op

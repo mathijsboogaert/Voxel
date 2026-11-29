@@ -1,0 +1,131 @@
+# LagWatch 0.3.0
+# Lowers the view distance step by step when the server is busy and restores it when it is calm,
+# and explains lag to players who mention it in chat or type /lag.
+# Logs are in plugins/LagWatch/logs. After changing this file: /lagwatch reload
+
+# true: really changes the view distance. false: only logs what it would do.
+live: true
+
+# How often a measurement is written, in seconds.
+sample-seconds: 10
+
+# With nobody online, write one measurement every this many minutes (0 = none).
+empty-sample-minutes: 5
+
+view-distance:
+  # First value is the normal view distance, the rest are the steps down.
+  steps: [32, 24, 16]
+
+  # Highest view distance per world. A world never goes above this, whatever step LagWatch is on.
+  # Worlds not listed here follow the steps.
+  world-max:
+    world_nether: 16
+
+  # Below this many players online it never steps down.
+  min-players: 3
+
+  step-down:
+    # Step down when the average tick time (ms) stays above this...
+    mspt: 45
+    # ...for this long.
+    sustained-seconds: 60
+
+  step-up:
+    # Step back up when the average tick time (ms) stays below this...
+    mspt: 30
+    # ...for this long. One step at a time.
+    calm-minutes: 10
+
+  backoff:
+    # Lag coming back this soon after a step up doubles the next calm wait.
+    relapse-minutes: 5
+    # The calm wait never grows past this.
+    max-calm-minutes: 60
+
+  # Warn everyone this many seconds before the view distance changes (both down and up),
+  # because the chunks reloading on screen can catch players off guard. 0 = change right away.
+  warning-seconds: 10
+
+# What players see when the view distance changes. MiniMessage format, empty text = nothing.
+# <vd> is the view distance (now, or after the change), <normal> the normal one, <seconds> the wait.
+notices:
+  # One line to everyone, warning-seconds before a change.
+  warning: "<gold>[LagWatch]</gold> <gray>View distance changes to <white><vd></white> in <white><seconds></white> seconds. Find a safe spot.</gray>"
+  # One line to everyone when it leaves normal.
+  lowered: "<gray>The server is busy, view distance is lowered to <white><vd></white> for a while.</gray>"
+  # One line to everyone when it is back to normal.
+  restored: "<gray>View distance is back to <white><vd></white>.</gray>"
+  # One line to a player who joins while it is lowered.
+  join: "<gray>The server is busy right now, view distance is <white><vd></white> for a while.</gray>"
+  # Tab list footer while lowered. Leave empty if another plugin uses the footer.
+  footer: "<gray>View distance <white><vd></white> · server busy</gray>"
+
+chat:
+  # Notice chat messages in which a player mentions lag. Other chat is not logged.
+  enabled: true
+
+  # Whole words, not case sensitive. Each entry is a regular expression.
+  words:
+    - 'lag(g+(y|ing|ed|en|t)?|s|t)?'
+    - 'tps'
+    - 'rubber ?band(s|ing|ed)?'
+    - 'stutter(s|ing|ed)?'
+    - 'haper(t|en|de)?'
+    - 'freez(e|es|ing)'
+    - 'loopt vast'
+    - 'vastlopen'
+
+# The lag check a player gets after mentioning lag in chat, or by typing /lag.
+lag-check:
+  enabled: true
+  # A player gets at most one lag check per this many seconds.
+  player-cooldown-seconds: 60
+  # After a lag mention in chat, the server part goes to everyone. At most once per this many seconds,
+  # server wide. /lag always answers privately.
+  public-cooldown-seconds: 60
+
+  # Thresholds. Each list holds four numbers: the upper limits of great, good, okay and not great.
+  # Anything above the last number is bad. For TPS higher is better, so its limits are lower bounds.
+  thresholds:
+    tps: [19.8, 19.5, 18.0, 15.0]
+    # Average tick time over the last 10 seconds, in ms.
+    tick-ms: [25, 35, 45, 50]
+    # Freezes in the last 10 minutes (a freeze is a tick of at least freezes.tick-ms).
+    freezes: [0, 1, 2, 4]
+    # Heap memory in use, in percent.
+    memory-percent: [70, 80, 88, 94]
+    # New chunks generated in the last minute, all worlds.
+    new-chunks: [20, 80, 200, 400]
+    # Player ping in ms.
+    ping: [50, 100, 150, 250]
+    # How far the ping swings up and down (±) in the last minute, in ms.
+    ping-spread: [10, 25, 50, 100]
+    # Entities within simulation distance of the player.
+    entities: [150, 300, 450, 700]
+
+  # Fastest movement in the last minute, in blocks per second. Elytra above this counts as fast.
+  elytra-fast-speed: 25
+
+  # Text for the verdict lines. MiniMessage is not used here: colors come from the thresholds.
+  verdicts:
+    server-fine: "running smoothly."
+    server-freezes: "it froze <count> times in the last 10 minutes."
+    server-busy: "it's busy (<mspt> ms per tick)."
+    server-tps: "it can't keep up (<tps> TPS)."
+    server-memory: "its memory is nearly full."
+    server-chunks: "it's generating a lot of new terrain."
+    you-all-fine: "server and connection look fine. It's probably your PC: try a lower render distance or close other programs."
+    you-server: "connection is fine. It's the server, not your side."
+    you-ping: "your ping is high."
+    you-unstable: "your connection is unstable."
+    you-entities: "connection is fine. Lots of mobs near you add to the load."
+    you-travel: "fast flying loads new chunks faster than they can arrive."
+    you-plus-server: ", plus the server is struggling."
+
+freezes:
+  # A single tick at least this long (ms) is logged as a freeze, with who travelled just before.
+  tick-ms: 250
+  # Portal trips and teleports this many seconds before a freeze are listed with it.
+  lookback-seconds: 20
+  # Teleports shorter than this many chunks (ender pearls and such) are not logged.
+  min-teleport-chunks: 8
