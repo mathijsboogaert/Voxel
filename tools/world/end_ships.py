@@ -99,7 +99,8 @@ def scan_regions(folder):
             if not ships and not getattr(scan_regions, 'shown', False):
                 scan_regions.shown = True  # one sample in the log, in case a new version renames things
                 kids = city.get('Children') or []
-                print(f'First end_city start: keys {sorted(city)}; first piece keys {sorted(kids[0]) if kids else None}')
+                first = sorted(kids[0]) if kids else None
+                print(f'First end_city start: keys {sorted(city)}; first piece keys {first}')
             for piece in city.get('Children') or []:
                 if 'ship' in str(piece.get('Template', '')):
                     bb = ints(piece.get('BB') or b'')
