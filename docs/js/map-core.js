@@ -118,17 +118,13 @@ async function exploredLayer(folder) {
  */
 export const DIMENSIONS = {
   overworld: { label: 'Overworld', tiles: 'tiles', home: SPAWN, places: true },
-  // Its pins: the gateways, and the ships whose elytra is gone (both from tools/world/end_ships.py).
+  // Its pins: the ships whose elytra is gone (tools/world/end_ships.py).
   end: {
     label: 'The End',
     tiles: 'tiles-end',
     home: { x: 0, z: 0 },
     places: false,
-    pins: [
-      // Gateways: a 3x3-block square on the gateway itself, not as an icon; none for the ring on the home island.
-      { file: 'data/end-gateways.json', square: 3, skipWithin: 200, title: 'End gateway' },
-      { file: 'data/end-ships.json', icon: 'elytra', size: 28, title: 'Elytra taken' },
-    ],
+    pins: [{ file: 'data/end-ships.json', icon: 'elytra', size: 28, title: 'Elytra taken' }],
   },
 };
 export const dimensionOf = (name) => (DIMENSIONS[name] ? name : 'overworld');
@@ -332,15 +328,6 @@ export async function createWorldMap(element, opts = {}) {
     const sets = await Promise.all((dim.pins || []).map((kind) => getJSON(kind.file, [])));
     (dim.pins || []).forEach((kind, i) => {
       for (const p of sets[i]) {
-        if (kind.skipWithin && Math.hypot(p.x, p.z) < kind.skipWithin) continue;
-        if (kind.square) {
-          const r = (kind.square - 1) / 2;
-          L.rectangle([worldToLatLng(p.x - r, p.z - r), worldToLatLng(p.x + r + 1, p.z + r + 1)], {
-            className: 'gateway-square',
-            interactive: false,
-          }).addTo(map);
-          continue;
-        }
         L.marker(worldToLatLng(p.x, p.z), {
           icon: L.divIcon({
             className: `pin-icon pin-icon--${kind.icon}`,

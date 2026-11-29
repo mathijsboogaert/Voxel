@@ -283,7 +283,7 @@ tiles and push. Only changed regions are redone; the cache lives in `~/.cache/vo
 **Two worlds.** The menu at the top left switches between the Overworld and The End (`map/?dim=end`). The End is drawn
 from `world/dimensions/minecraft/the_end/region/` into `docs/tiles-end/`, once a week (Monday night) by the
 `Update End map` action (`.github/workflows/end-map.yml`), at full detail since it is small. Borders, shops and markers
-are Overworld only. The End shows every End gateway (the ring around the main island only when zoomed right in) and a small elytra icon at every End ship whose elytra is gone: the same action reads the item
+are Overworld only. The End shows a small elytra icon at every End ship whose elytra is gone: the same action reads the item
 frames from the End's `entities/` folder (`tools/world/end_ships.py` → `docs/data/end-ships.json`). Searching from the End opens the result on the Overworld map. The worlds are listed in `DIMENSIONS`
 (`docs/js/map-core.js`).
 
