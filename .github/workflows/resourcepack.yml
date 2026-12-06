@@ -1,8 +1,7 @@
 name: Build resource pack
 
 # Rebuilds docs/resourcepack/Voxel-pack.zip and sha1.txt whenever something in resourcepack/ changes,
-# so a texture can be added or swapped straight on GitHub. Afterwards, copy the new SHA1 from
-# docs/resourcepack/sha1.txt into the server's server.properties and restart.
+# so a texture can be added or swapped straight on GitHub. Players get it on their next join.
 
 on:
   push:

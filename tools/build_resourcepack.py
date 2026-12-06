@@ -4,7 +4,7 @@ so the SHA1 only changes when a file in the pack changes, and players only downl
 uncompressed, because compression output differs between machines (zlib versions) and would change the SHA1.
 
 Run: python3 tools/build_resourcepack.py
-Then put the printed lines in the server's server.properties and restart.
+server.properties only needs the resource-pack URL (no SHA1), so a new build reaches players on their next join.
 """
 
 import hashlib
@@ -45,7 +45,7 @@ def main():
     print()
     print('server.properties:')
     print(f'resource-pack={URL}')
-    print(f'resource-pack-sha1={sha1}')
+    print(f'(sha1: {sha1})')
 
 
 if __name__ == '__main__':

@@ -337,11 +337,12 @@ server itself does no work for it: it only sends players the link, and each game
 
   ```
   resource-pack=https://mathijsboogaert.github.io/Voxel/resourcepack/Voxel-pack.zip
-  resource-pack-sha1=<contents of docs/resourcepack/sha1.txt>
   require-resource-pack=false
   ```
 
-  After every pack change, copy the new SHA1 over. Otherwise players keep their cached old pack.
+  There is deliberately no `resource-pack-sha1`: without it the game downloads the pack again on every join (a few
+  KB, from GitHub), so a pushed change reaches players on their next join with nothing to change on the server.
+  `sha1.txt` is there in case you ever want to pin a version instead.
 
 Custom textures only apply to items tagged for them, so normal items stay vanilla, and players without the pack
 see the normal item with its custom name. The pattern, using the pepernoten as the example:
