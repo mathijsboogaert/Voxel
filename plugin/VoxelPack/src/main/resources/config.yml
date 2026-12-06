@@ -1,0 +1,11 @@
+# The pack, built from resourcepack/ in the Voxel repo and served by GitHub Pages.
+url: "https://mathijsboogaert.github.io/Voxel/resourcepack/Voxel-pack.zip"
+
+# Kick players who decline the pack. Keep false: without the pack they just see vanilla items.
+required: false
+
+# Shown in the download prompt (MiniMessage).
+prompt: "<gold>Voxel's own textures</gold> <gray>(a few KB)</gray>"
+
+# Look for a new pack every this many minutes and send it to everyone online when it changed. 0 = only /pack reload.
+check-minutes: 0

@@ -1,0 +1,57 @@
+name: Build VoxelPack
+
+# Builds the VoxelPack server plugin (sends the resource pack, /pack reload) when its source changes and commits the jar to
+# plugin/VoxelPack/dist/, so it can be downloaded straight from the repo. A failed build commits
+# its log to plugin/VoxelPack/dist/build-log.txt instead.
+
+on:
+  push:
+    paths:
+      - 'plugin/VoxelPack/**'
+      - '!plugin/VoxelPack/dist/**'
+      - '.github/workflows/voxelpack.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voxelpack
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Build
+        id: build
+        working-directory: plugin/VoxelPack
+        run: |
+          set +e
+          gradle build --no-daemon > build-log.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat build-log.txt
+      - name: Commit result
+        run: |
+          mkdir -p plugin/VoxelPack/dist
+          if [ "${{ steps.build.outputs.code }}" = "0" ]; then
+            rm -f plugin/VoxelPack/dist/*.jar plugin/VoxelPack/dist/build-log.txt
+            cp plugin/VoxelPack/build/libs/*.jar plugin/VoxelPack/dist/
+          else
+            cp plugin/VoxelPack/build-log.txt plugin/VoxelPack/dist/build-log.txt
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A plugin/VoxelPack/dist
+          git commit -m "VoxelPack: build result" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+          if [ "${{ steps.build.outputs.code }}" != "0" ]; then exit 1; fi

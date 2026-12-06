@@ -333,16 +333,9 @@ server itself does no work for it: it only sends players the link, and each game
 - `tools/build_resourcepack.py` zips it to `docs/resourcepack/Voxel-pack.zip` and writes the SHA1 to
   `docs/resourcepack/sha1.txt`. The zip is deterministic, so the SHA1 only changes when the pack does.
   The workflow `.github/workflows/resourcepack.yml` runs it on every push that touches `resourcepack/`.
-- On the server, `server.properties` points at the pack (restart after changing it):
-
-  ```
-  resource-pack=https://mathijsboogaert.github.io/Voxel/resourcepack/Voxel-pack.zip
-  require-resource-pack=false
-  ```
-
-  There is deliberately no `resource-pack-sha1`: without it the game downloads the pack again on every join (a few
-  KB, from GitHub), so a pushed change reaches players on their next join with nothing to change on the server.
-  `sha1.txt` is there in case you ever want to pin a version instead.
+- On the server, the **VoxelPack** plugin (`plugin/VoxelPack/`) sends the pack to players, so `server.properties` has
+  no `resource-pack` lines. After pushing a change, wait about a minute for GitHub Pages, then run **`/pack reload`**
+  in game: a changed pack goes to everyone online, no restart and no SHA1 to copy.
 
 Custom textures only apply to items tagged for them, so normal items stay vanilla, and players without the pack
 see the normal item with its custom name. The pattern, using the pepernoten as the example:

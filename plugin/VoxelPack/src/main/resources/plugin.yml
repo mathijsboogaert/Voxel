@@ -1,0 +1,14 @@
+name: VoxelPack
+version: '${version}'
+main: nl.voxel.pack.VoxelPack
+api-version: '26.3'
+description: Sends the Voxel resource pack from GitHub Pages; /pack reload picks up a new pack without a restart.
+author: Mathi_Craft
+commands:
+  pack:
+    description: Get the Voxel resource pack again (/pack reload for admins)
+    usage: /pack [reload]
+permissions:
+  voxelpack.admin:
+    description: Use /pack reload
+    default: op
