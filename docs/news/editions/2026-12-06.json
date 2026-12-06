@@ -4,7 +4,7 @@
   "title": "Villager News #5",
   "edition": "Edition #5",
   "date": "2026-12-06",
-  "summary": "Sinterklaas has come to Voxel! Presents for everyone, a winter town on the way, new shops in the shopping district and a very special weather report.",
+  "summary": "",
   "intro": true,
   "ticker": {
     "label": "Villager News",
@@ -156,11 +156,11 @@
       "blocks": [
         {
           "type": "text",
-          "text": "A giant *Shulker*has appeared in the Voxel shopping district! Fortunately, this particular specimen appears to be more interested in commerce than combat."
+          "text": "A giant *Shulker *has appeared in the Voxel shopping district! Fortunately, this particular specimen appears to be more interested in commerce than combat."
         },
         {
           "type": "text",
-          "text": "Lucas' newest shop, {dark_purple}**Bulk Shulk**{/}, specializes in shulker boxes for all your bulk storage and transportation needs."
+          "text": "Lucas' newest shop, {dark_purple}{/}**Bulk Shulk**, {/}specializes in shulker boxes for all your bulk storage and transportation needs."
         },
         {
           "type": "text",
@@ -231,7 +231,7 @@
         },
         {
           "type": "big",
-          "text": "*BOHH-RIIING*"
+          "text": "*'BOHH-RIIING*"
         },
         {
           "type": "text",
