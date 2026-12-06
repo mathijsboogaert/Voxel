@@ -1,6 +1,7 @@
 """Builds the server resource pack: zips resourcepack/ into docs/resourcepack/Voxel-pack.zip (served by GitHub
 Pages) and writes its SHA1 to docs/resourcepack/sha1.txt. The zip is deterministic (sorted files, fixed timestamps),
-so the SHA1 only changes when a file in the pack changes, and players only download it again then.
+so the SHA1 only changes when a file in the pack changes, and players only download it again then. Files are stored
+uncompressed, because compression output differs between machines (zlib versions) and would change the SHA1.
 
 Run: python3 tools/build_resourcepack.py
 Then put the printed lines in the server's server.properties and restart.
@@ -28,10 +29,9 @@ def main():
     files.sort()
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_STORED) as z:
         for arc, full in files:
             info = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             with open(full, 'rb') as f:
                 z.writestr(info, f.read())
