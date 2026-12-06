@@ -324,6 +324,43 @@ drag to pan, scroll to zoom _within the generated image_, and the
 legend/spawn marker are baked in from the generation run. Re-running for a
 different seed or radius doesn't touch any other seed's output.
 
+## Resource pack (custom textures)
+
+The server's resource pack lives in `resourcepack/` and is served to players from GitHub Pages, so the Minecraft
+server itself does no work for it: it only sends players the link, and each game downloads the pack from GitHub once.
+
+- `resourcepack/` is the pack itself, laid out as Minecraft reads it (`pack.mcmeta`, `assets/...`).
+- `tools/build_resourcepack.py` zips it to `docs/resourcepack/Voxel-pack.zip` and writes the SHA1 to
+  `docs/resourcepack/sha1.txt`. The zip is deterministic, so the SHA1 only changes when the pack does.
+  The workflow `.github/workflows/resourcepack.yml` runs it on every push that touches `resourcepack/`.
+- On the server, `server.properties` points at the pack (restart after changing it):
+
+  ```
+  resource-pack=https://mathijsboogaert.github.io/Voxel/resourcepack/Voxel-pack.zip
+  resource-pack-sha1=<contents of docs/resourcepack/sha1.txt>
+  require-resource-pack=false
+  ```
+
+  After every pack change, copy the new SHA1 over. Otherwise players keep their cached old pack.
+
+Custom textures only apply to items tagged for them, so normal items stay vanilla, and players without the pack
+see the normal item with its custom name. The pattern, using the pepernoten as the example:
+
+1. Texture: `assets/voxel/textures/item/pepernoot.png` (16x16).
+2. Model: `assets/voxel/models/item/pepernoot.json` (`item/generated` with that texture).
+3. The vanilla item's definition, `assets/minecraft/items/cookie.json`, picks the model by the item's
+   `custom_model_data` string (`pepernoot`) and falls back to the normal cookie. A new texture for a cookie is
+   one more case there; a texture for another item gets its own `assets/minecraft/items/<item>.json` like it.
+4. In game, while holding the items:
+
+   ```
+   /item modify entity @s weapon.mainhand {function:"minecraft:set_components",components:{"minecraft:item_name":"Pepernoten","minecraft:custom_model_data":{strings:["pepernoot"]},"minecraft:lore":[{text:"Van Sint & Piet",color:"gold",italic:false}]}}
+   ```
+
+| Tag (`custom_model_data`) | Item   | Name       |
+| ------------------------- | ------ | ---------- |
+| `pepernoot`               | cookie | Pepernoten |
+
 ## Notes / limitations
 
 - **Minecraft version** (`generate.sh`): generates with `MC_NEWEST`, which this vendored

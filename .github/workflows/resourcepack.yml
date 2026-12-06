@@ -1,0 +1,49 @@
+name: Build resource pack
+
+# Rebuilds docs/resourcepack/Voxel-pack.zip and sha1.txt whenever something in resourcepack/ changes,
+# so a texture can be added or swapped straight on GitHub. Afterwards, copy the new SHA1 from
+# docs/resourcepack/sha1.txt into the server's server.properties and restart.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'resourcepack/**'
+      - 'tools/build_resourcepack.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resourcepack
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build
+        run: python3 tools/build_resourcepack.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit
+        run: |
+          git add docs/resourcepack
+          if git diff --cached --quiet; then
+            echo "Pack unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild resource pack"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
