@@ -1,0 +1,60 @@
+  [1/37] r.-8.2.mca
+  [2/37] r.-8.3.mca
+  [3/37] r.-7.1.mca
+  [4/37] r.-7.2.mca
+  [5/37] r.-7.3.mca
+  [6/37] r.-6.1.mca
+  [7/37] r.-6.2.mca
+  [8/37] r.-6.3.mca
+  [9/37] r.-6.4.mca
+  [10/37] r.-6.5.mca
+  [11/37] r.-6.6.mca
+  [12/37] r.-5.2.mca
+  [13/37] r.-5.3.mca
+  [14/37] r.-5.4.mca
+  [15/37] r.-5.5.mca
+  [16/37] r.-5.6.mca
+  [17/37] r.-4.3.mca
+  [18/37] r.-4.4.mca
+  [19/37] r.-4.5.mca
+  [20/37] r.-4.6.mca
+  [21/37] r.-4.7.mca
+  [22/37] r.-3.-6.mca
+  [23/37] r.-3.-4.mca
+  [24/37] r.-3.-3.mca
+  [25/37] r.-3.-1.mca
+  [26/37] r.-3.6.mca
+  [27/37] r.-3.7.mca
+  [28/37] r.-2.-2.mca
+  [29/37] r.-2.-1.mca
+  [30/37] r.-2.0.mca
+  [31/37] r.-1.-2.mca
+  [32/37] r.-1.-1.mca
+  [33/37] r.0.-2.mca
+  [34/37] r.0.-1.mca
+  [35/37] r.1.-2.mca
+  [36/37] r.1.-1.mca
+  [37/37] r.1.0.mca
+Spawn town                             0 candidates,    0 visited,     0 to trim
+south of Dexter                       18 candidates,   18 visited,     0 to trim
+Tyler & Bryant                        13 candidates,   13 visited,     0 to trim
+Iris & Jay                             0 candidates,    0 visited,     0 to trim
+northwest of Kaja & Tyse              62 candidates,   62 visited,     0 to trim
+Piotr’s base                          58 candidates,   53 visited,     0 to trim
+Iris & Jay                            10 candidates,   10 visited,     0 to trim
+northwest of Farren                  335 candidates,  294 visited,     9 to trim
+The Lantern                            0 candidates,    0 visited,     0 to trim
+northwest of Farren                   31 candidates,   30 visited,     0 to trim
+southwest of Michael                 312 candidates,  302 visited,     1 to trim
+east of Winterville                  270 candidates,  181 visited,    63 to trim
+north of Winterville                  17 candidates,    0 visited,    16 to trim
+northwest of Winterville            1107 candidates,    0 visited,  1107 to trim
+southeast of Winterville              16 candidates,    0 visited,    16 to trim
+southeast of Winterville            1120 candidates,    0 visited,  1120 to trim
+northwest of Michael                  12 candidates,   12 visited,     0 to trim
+southeast of Winterville             136 candidates,   48 visited,    46 to trim
+southeast of Winterville              20 candidates,    0 visited,    20 to trim
+southeast of Winterville              14 candidates,    0 visited,    14 to trim
+southeast of Winterville             389 candidates,   25 visited,   346 to trim
+Winterville                            0 candidates,    0 visited,     0 to trim
+2758 chunks in all-areas.csv; 0 regions missing, 0 unreadable chunks (kept)
