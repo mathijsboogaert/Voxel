@@ -1,0 +1,46 @@
+name: Trim list
+
+# Lives only on the 'trim' branch. Checks which 26.4 ice cave chunks (trim/targets.json) nobody has
+# visited, using the live region files over SFTP, and commits MCA Selector selections to trim/out/.
+
+on:
+  push:
+    branches: [trim]
+    paths: ['trim/targets.json', 'trim/trim_list.py', '.github/workflows/trim.yml', 'trim/run']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  trim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SFTP_HOST: ${{ secrets.SFTP_HOST }}
+      SFTP_PORT: ${{ secrets.SFTP_PORT }}
+      SFTP_USER: ${{ secrets.SFTP_USER }}
+      SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+      SFTP_KEY: ${{ secrets.SFTP_KEY }}
+      SFTP_HOST_FINGERPRINT: ${{ secrets.SFTP_HOST_FINGERPRINT || 'SHA256:5beRzNs0fQlLpxHtBYcYEEzlBF4ZQABeEi+4d0xaHI0' }}
+      SFTP_REGION_DIR: ${{ secrets.SFTP_REGION_DIR || 'world/dimensions/minecraft/overworld/region' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the trim list
+        run: |
+          pip install --quiet paramiko
+          rm -rf trim/out
+          python3 trim/trim_list.py trim/targets.json trim/out 2>&1 | tee trim/out.log
+      - name: Commit result
+        if: always()
+        run: |
+          mkdir -p trim/out && mv trim/out.log trim/out/log.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A trim/out
+          git commit -m "Trim list: result" || exit 0
+          git pull --rebase origin trim
+          git push origin HEAD:trim
