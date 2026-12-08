@@ -1,0 +1,14 @@
+name: SintLetter
+version: '${version}'
+main: nl.voxel.sint.SintLetter
+api-version: '26.3'
+description: Sinterklaas letter on login with a clickable teleport to the presents
+author: Mathi_Craft
+commands:
+  sint:
+    description: Teleport to the Sinterklaas presents
+    usage: /sint
+permissions:
+  sint.admin:
+    description: Manage the Sint letter
+    default: op

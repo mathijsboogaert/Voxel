@@ -1,0 +1,51 @@
+# SintLetter config. Text uses MiniMessage formatting (https://docs.advntr.dev/minimessage/format.html)
+# <button> is replaced by the clickable teleport link.
+
+# Turn letters + /sint teleport on or off (also via /sint on | off)
+active: true
+
+# Seconds after login before the title + letter appear (so it isn't buried under join messages)
+join-delay-seconds: 2.5
+
+title: "<gold><bold>Check your shoe!</bold></gold>"
+subtitle: "<yellow>A letter from Sinterklaas awaits in chat</yellow>"
+
+button: "<gold><bold>[ » Teleport to the presents « ]</bold></gold>"
+button-hover: "<yellow>Click to visit Sint and Piet</yellow>"
+
+letter:
+  - ""
+  - "<gold><st>                                                </st></gold>"
+  - "<gold><bold>✉ A letter from Sinterklaas</bold></gold>"
+  - ""
+  - "<white><italic>Dear residents of Voxel,</italic></white>"
+  - ""
+  - "<yellow>What's that I hear? The clip-clopping of hooves?</yellow>"
+  - "<yellow>An elderly gentleman traversing our roofs?</yellow>"
+  - ""
+  - "<yellow>St. Nicholas is here (Sinterklaas, you could say),</yellow>"
+  - "<yellow>With presents for all from far, <bold>FAR</bold> away.</yellow>"
+  - "<yellow>Whether you've been naughty or nice,</yellow>"
+  - "<yellow>He's decided not to check his list twice.</yellow>"
+  - ""
+  - "<yellow>His horse has been fed and the gifts are all here,</yellow>"
+  - "<yellow>To celebrate this festive time of year.</yellow>"
+  - "<yellow>So teleport over and collect your treat,</yellow>"
+  - "<yellow>A little something from Sint and his helper Piet.</yellow>"
+  - ""
+  - "<gold><bold>Fijne Pakjesavond!</bold></gold>"
+  - "<white><italic>Love, Sinterklaas & Piet</italic></white>"
+  - ""
+  - "<button>"
+  - "<gold><st>                                                </st></gold>"
+
+# Shown on later logins until the player has teleported once
+reminder: "<gold>[Sint]</gold> <yellow>Your present is still waiting!</yellow> <button> <gray>(/sint letter to reread)</gray>"
+
+# Shown after teleporting. <home> is the clickable button back to where the player came from.
+arrival: "<yellow>Welcome! Grab your present and don't forget to say thanks to the Sint.</yellow> <home>"
+home-button: "<gold><bold>[ « Back home ]</bold></gold>"
+
+# Gift location. Set in game with /sint setlocation
+location:
+  world: ""

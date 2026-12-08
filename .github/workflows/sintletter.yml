@@ -1,0 +1,57 @@
+name: Build SintLetter
+
+# Builds the SintLetter server plugin (sends the resource pack, /pack reload) when its source changes and commits the jar to
+# plugin/SintLetter/dist/, so it can be downloaded straight from the repo. A failed build commits
+# its log to plugin/SintLetter/dist/build-log.txt instead.
+
+on:
+  push:
+    paths:
+      - 'plugin/SintLetter/**'
+      - '!plugin/SintLetter/dist/**'
+      - '.github/workflows/sintletter.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sintletter
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Build
+        id: build
+        working-directory: plugin/SintLetter
+        run: |
+          set +e
+          gradle build --no-daemon > build-log.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat build-log.txt
+      - name: Commit result
+        run: |
+          mkdir -p plugin/SintLetter/dist
+          if [ "${{ steps.build.outputs.code }}" = "0" ]; then
+            rm -f plugin/SintLetter/dist/*.jar plugin/SintLetter/dist/build-log.txt
+            cp plugin/SintLetter/build/libs/*.jar plugin/SintLetter/dist/
+          else
+            cp plugin/SintLetter/build-log.txt plugin/SintLetter/dist/build-log.txt
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A plugin/SintLetter/dist
+          git commit -m "SintLetter: build result" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+          if [ "${{ steps.build.outputs.code }}" != "0" ]; then exit 1; fi
