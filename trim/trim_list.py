@@ -101,6 +101,7 @@ def main():
                 name=ar['name'], center=ar['center'], dist=ar['dist'], ice_chunks=ar['chunks'],
                 candidates=len(ar['targets']), trim=len(sel), file=fname,
                 visited=[[x, z] for x, z in ar['targets'] if (x, z) in visited],
+                minutes=[[x, z, round(inhabited[(x, z)] / 1200, 1)] for x, z in ar['targets'] if (x, z) in inhabited],
             )
         )  # fmt: skip
         lines = [f'{x >> 5};{z >> 5};{x};{z}' for x, z in sorted(sel)]
