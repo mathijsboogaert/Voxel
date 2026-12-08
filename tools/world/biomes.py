@@ -63,6 +63,7 @@ CLIMATE = {
     'lush_caves': (0.5, 0.5),
     'dripstone_caves': (0.8, 0.4),
     'deep_dark': (0.8, 0.4),
+    'ice_caves': (0.0, 0.0),  # 26.4
 }
 
 WATER = {
@@ -78,6 +79,7 @@ WATER = {
     'frozen_ocean': 0x3938C9,
     'deep_frozen_ocean': 0x3938C9,
     'frozen_river': 0x3938C9,
+    'ice_caves': 0x14559B,  # 26.4
     'snowy_beach': 0x3D57D6,
     'snowy_taiga': 0x3D57D6,
     'pale_garden': 0x6E8B8F,
